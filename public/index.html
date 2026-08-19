@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemma AI REST API Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent-purple: #8b5cf6;
+      --accent-pink: #ec4899;
+      --accent-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 9999px;
+      color: #c4b5fd;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #a78bfa, #f472b6, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .status-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 10px var(--warning);
+      transition: all 0.3s ease;
+    }
+
+    .dot.online {
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
+    }
+
+    .dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #e2e8f0;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .output-box {
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      min-height: 120px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e2e8f0;
+      line-height: 1.5;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      width: auto;
+    }
+
+    .tab-btn.active {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .metrics {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .metric-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.4rem;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Google Gemma & Ollama Engine</span>
+      <h1>Gemma REST API Server</h1>
+      <p class="subtitle">Interact with local LLMs via standard JSON endpoints</p>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-indicator">
+        <div id="statusDot" class="dot"></div>
+        <span id="statusText">Checking Ollama engine connection...</span>
+      </div>
+      <div id="modelBadge" style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600;">
+        Default Model: gemma2:2b
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🚀 Test Question Endpoint (`POST /api/ask`)</h2>
+      
+      <div class="form-group">
+        <label for="systemPromptInput">System Instructions (Optional)</label>
+        <input type="text" id="systemPromptInput" placeholder="e.g., You are a concise programming assistant.">
+      </div>
+
+      <div class="form-group">
+        <label for="questionInput">Your Question / Prompt</label>
+        <textarea id="questionInput" placeholder="e.g. Write a Python function to check if a string is a palindrome."></textarea>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="modelSelect">Select Model</label>
+          <select id="modelSelect">
+            <option value="gemma2:2b">gemma2:2b (Default)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="temperatureInput">Temperature (0.0 to 1.0)</label>
+          <input type="number" id="temperatureInput" value="0.7" min="0" max="1" step="0.1">
+        </div>
+      </div>
+
+      <button id="sendBtn" onclick="sendQuestion()">
+        <span>Ask Gemma API</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>⚡ API Response</h2>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabFormatted" onclick="setTab('formatted')">Formatted</button>
+          <button class="tab-btn" id="tabRaw" onclick="setTab('raw')">Raw JSON</button>
+        </div>
+      </div>
+
+      <div id="outputBox" class="output-box">Press "Ask Gemma API" to send a question...</div>
+
+      <div id="metricsBox" class="metrics" style="display: none;">
+        <span class="metric-tag" id="durationMetric">Time: --</span>
+        <span class="metric-tag" id="modelMetric">Model: --</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentResponse = null;
+    let activeTab = 'formatted';
+
+    async function checkHealth() {
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const modelSelect = document.getElementById('modelSelect');
+
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+
+        if (res.ok && data.status === 'online') {
+          dot.className = 'dot online';
+          statusText.textContent = `Ollama Online (${data.installedModels.length} models installed)`;
+          
+          if (data.installedModels.length > 0) {
+            modelSelect.innerHTML = data.installedModels.map(m => `<option value="${m}">${m}</option>`).join('');
+          }
+        } else {
+          dot.className = 'dot offline';
+          statusText.textContent = `Ollama Offline: ${data.error || 'Check local Ollama server'}`;
+        }
+      } catch (err) {
+        dot.className = 'dot offline';
+        statusText.textContent = 'Server Unreachable (Is backend running?)';
+      }
+    }
+
+    async function sendQuestion() {
+      const question = document.getElementById('questionInput').value.trim();
+      const systemPrompt = document.getElementById('systemPromptInput').value.trim();
+      const model = document.getElementById('modelSelect').value;
+      const temperature = document.getElementById('temperatureInput').value;
+      
+      const sendBtn = document.getElementById('sendBtn');
+      const outputBox = document.getElementById('outputBox');
+      const metricsBox = document.getElementById('metricsBox');
+
+      if (!question) {
+        alert('Please enter a question!');
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<div class="spinner"></div> Sending request to /api/ask...';
+      outputBox.textContent = 'Generating response from Gemma model... Please wait.';
+      metricsBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            systemPrompt: systemPrompt || undefined,
+            model,
+            temperature: parseFloat(temperature)
+          })
+        });
+
+        const data = await res.json();
+        currentResponse = data;
+
+        if (data.success) {
+          renderOutput();
+          document.getElementById('durationMetric').textContent = `Response Time: ${data.durationMs}ms`;
+          document.getElementById('modelMetric').textContent = `Model: ${data.model}`;
+          metricsBox.style.display = 'flex';
+        } else {
+          outputBox.textContent = `Error: ${data.error || 'Failed to get answer'}`;
+        }
+      } catch (err) {
+        outputBox.textContent = `Client Error: ${err.message}`;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = '<span>Ask Gemma API</span>';
+      }
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      document.getElementById('tabFormatted').classList.toggle('active', tab === 'formatted');
+      document.getElementById('tabRaw').classList.toggle('active', tab === 'raw');
+      renderOutput();
+    }
+
+    function renderOutput() {
+      const outputBox = document.getElementById('outputBox');
+      if (!currentResponse) return;
+
+      if (activeTab === 'raw') {
+        outputBox.textContent = JSON.stringify(currentResponse, null, 2);
+      } else {
+        outputBox.textContent = currentResponse.answer || JSON.stringify(currentResponse, null, 2);
+      }
+    }
+
+    checkHealth();
+    setInterval(checkHealth, 15000);
+  </script>
+</body>
+</html>

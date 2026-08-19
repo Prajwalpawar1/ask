@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Gemma AI Cloud Interface</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(21, 29, 46, 0.8);
+      --border-color: rgba(255, 255, 255, 0.12);
+      --primary: #6366f1;
+      --railway-purple: #9333ea;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container { width: 100%; max-width: 850px; }
+
+    header { text-align: center; margin-bottom: 2rem; }
+
+    .badge-railway {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(147, 51, 234, 0.25);
+      border: 1px solid rgba(147, 51, 234, 0.6);
+      color: #c084fc;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      background: linear-gradient(135deg, #c084fc, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p { color: var(--text-muted); font-size: 0.95rem; }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .config-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .config-bar { display: flex; gap: 0.75rem; align-items: center; }
+
+    label { font-weight: 500; font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.4rem; }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(10, 15, 26, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 0.6rem;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--primary), var(--railway-purple));
+      color: white;
+      border: none;
+      border-radius: 0.6rem;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .form-group { margin-bottom: 1.2rem; }
+
+    .response-box {
+      background: rgba(10, 15, 26, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 0.6rem;
+      padding: 1rem;
+      min-height: 120px;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .meta {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-railway">🚂 Railway Hosted Gemma AI</div>
+      <h1>Railway Gemma Interface</h1>
+      <p>Connect your custom web interface directly to your Railway Cloud backend</p>
+    </header>
+
+    <!-- Railway Domain Config -->
+    <div class="card">
+      <div class="config-group">
+        <label for="apiUrl">Your Railway Backend Domain URL:</label>
+        <div class="config-bar">
+          <input type="text" id="apiUrl" value="https://your-app.up.railway.app" placeholder="https://gemma-backend.up.railway.app">
+          <button onclick="checkHealth()">Connect to Railway</button>
+          <div class="status-badge" id="statusBadge">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Disconnected</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ask Card -->
+    <div class="card">
+      <h2 style="font-size: 1.1rem; margin-bottom: 1rem; color: #a5b4fc;">Ask Gemma AI on Railway</h2>
+      
+      <div class="form-group">
+        <label for="systemPrompt">System Persona (Optional):</label>
+        <input type="text" id="systemPrompt" placeholder="e.g. You are an expert software engineer.">
+      </div>
+
+      <div class="form-group">
+        <label for="question">Your Prompt:</label>
+        <textarea id="question" rows="4" placeholder="Enter your question for Railway Gemma..."></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+        <button id="sendBtn" onclick="sendPrompt()">Send to Railway Cloud</button>
+      </div>
+
+      <div class="form-group">
+        <label>Response from Railway Cloud:</label>
+        <div class="response-box" id="responseOutput">Enter a prompt above and click Send to Railway...</div>
+        <div class="meta">
+          <span id="metaModel">Model: -</span>
+          <span id="metaTime">Latency: -</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getBaseUrl() {
+      const url = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+      localStorage.setItem('railway_cloud_url', url);
+      return url;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('railway_cloud_url');
+      if (saved) document.getElementById('apiUrl').value = saved;
+      checkHealth();
+    });
+
+    async function checkHealth() {
+      const baseUrl = getBaseUrl();
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      
+      text.innerText = 'Connecting...';
+      dot.className = 'dot';
+
+      try {
+        const res = await fetch(`${baseUrl}/api/health`);
+        const data = await res.json();
+        
+        if (data.status === 'online') {
+          dot.className = 'dot online';
+          text.innerText = `Connected (${data.provider || 'Ollama'})`;
+        } else {
+          dot.className = 'dot offline';
+          text.innerText = data.error || 'Railway Offline';
+        }
+      } catch (err) {
+        dot.className = 'dot offline';
+        text.innerText = 'Connection Failed';
+      }
+    }
+
+    async function sendPrompt() {
+      const baseUrl = getBaseUrl();
+      const question = document.getElementById('question').value.trim();
+      const systemPrompt = document.getElementById('systemPrompt').value.trim();
+      const sendBtn = document.getElementById('sendBtn');
+      const output = document.getElementById('responseOutput');
+      const metaModel = document.getElementById('metaModel');
+      const metaTime = document.getElementById('metaTime');
+
+      if (!question) {
+        alert('Please enter a question!');
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.innerText = 'Sending to Railway...';
+      output.innerText = 'Generating answer on Railway Cloud...';
+
+      try {
+        const res = await fetch(`${baseUrl}/api/ask`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, systemPrompt })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          output.innerText = data.answer;
+          metaModel.innerText = `Model: ${data.model} (${data.provider || 'ollama'})`;
+          metaTime.innerText = `Latency: ${data.durationMs} ms`;
+        } else {
+          output.innerText = `Error: ${data.error || 'Failed to generate response'}`;
+        }
+      } catch (err) {
+        output.innerText = `Network Error: ${err.message}. Verify your Railway URL!`;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Send to Railway Cloud';
+      }
+    }
+  </script>
+</body>
+</html>

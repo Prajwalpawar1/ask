@@ -5,7 +5,6 @@
     "dockerfilePath": "Dockerfile"
   },
   "deploy": {
-    "startCommand": "sh -c \"ollama serve > /dev/null 2>&1 & sleep 3 && (ollama list | grep -q gemma || ollama pull ${DEFAULT_MODEL}) && node server.js\"",
     "healthcheckPath": "/api/health",
     "healthcheckTimeout": 300,
     "restartPolicyType": "ON_FAILURE",

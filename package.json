@@ -2,10 +2,10 @@
   "name": "gemma-ollama-rest-api",
   "version": "1.0.0",
   "description": "Production-ready REST API for Google Gemma models powered by local Ollama server",
-  "main": "server.js",
+  "main": "railway_server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node railway_server.js",
+    "dev": "node --watch railway_server.js"
   },
   "keywords": [
     "ollama",
